@@ -10,17 +10,26 @@ const useBitcoin = () => {
     const fetchPrice = async () => {
       try {
         const response = await axios.get(
-          'https://api.coindesk.com/v1/bpi/currentprice.json'
+          'https://data-api.coindesk.com/index/cc/v1/latest/tick?market=ccix&instruments=BTC-USD&api_key=3be53c044e85d38abb14cb76a969185294a01be2f2ac3d2a2e5fae4e0e6e922c'
         )
-        const usdPrice = response.data.bpi.USD.rate_float
-        setPrice(usdPrice)
+
+        console.log('API Yanıtı:', response.data)
+
+        const usdPrice = response.data?.Data?.['BTC-USD']?.VALUE
+
+        if (usdPrice) {
+          setPrice(usdPrice)
+        } else {
+          console.error('Fiyat bilgisi bulunamadı')
+        }
       } catch (error) {
         console.error('Bitcoin fiyatı alınamadı:', error)
       }
     }
-    fetchPrice()
 
+    fetchPrice()
     intervalId = setInterval(fetchPrice, 60000)
+
     return () => clearInterval(intervalId)
   }, [])
 
@@ -32,8 +41,8 @@ function App() {
 
   return (
     <div style={{ textAlign: 'center', marginTop: '50px', fontSize: '24px' }}>
-      {bitcoinPrice === undefined ? (
-        <p>Loading...</p>
+      {bitcoinPrice === undefined || isNaN(bitcoinPrice) ? (
+        <p>Yükleniyor...</p>
       ) : (
         <p>Bitcoin Fiyatı: ${bitcoinPrice.toLocaleString()}</p>
       )}
